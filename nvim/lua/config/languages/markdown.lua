@@ -220,8 +220,14 @@ local function markdownlint_cwd(buf)
         or vim.fn.getcwd()
 end
 
+-- Space m l turns the warnings off (and back on) in every Markdown file
+local markdownlint_on = true
+
 -- Lints the buffer's text (not the saved file), so it can run as you edit
 local function run_markdownlint(buf)
+    if not markdownlint_on then
+        return
+    end
     vim.api.nvim_buf_call(buf, function()
         require('lint').try_lint('markdownlint-cli2', { cwd = markdownlint_cwd(buf) })
     end)
@@ -290,6 +296,23 @@ local function markdownlint_fix(buf, lines, on_done)
             end
             on_done(fixed)
         end))
+end
+
+-- Clears the warnings from every open Markdown file, or lints them all again
+local function toggle_markdownlint()
+    markdownlint_on = not markdownlint_on
+    local ns = require('lint').get_namespace('markdownlint-cli2')
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].filetype == 'markdown'
+            and vim.bo[buf].buftype == '' then
+            if markdownlint_on then
+                run_markdownlint(buf)
+            else
+                vim.diagnostic.reset(ns, buf)
+            end
+        end
+    end
+    vim.notify('markdownlint ' .. (markdownlint_on and 'on' or 'off'))
 end
 
 -- Space f: Prettier wraps long lines, then markdownlint fixes what it can of
@@ -397,6 +420,10 @@ return function()
             vim.keymap.set('n', '<leader>f', function() fix_markdown(args.buf) end, {
                 buffer = args.buf,
                 desc = 'Wrap and fix Markdown (Prettier, markdownlint)',
+            })
+            vim.keymap.set('n', '<leader>ml', toggle_markdownlint, {
+                buffer = args.buf,
+                desc = 'Toggle markdownlint warnings',
             })
         end,
     })
