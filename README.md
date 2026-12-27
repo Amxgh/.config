@@ -3,10 +3,11 @@
 | Path | What it configures |
 | --- | --- |
 | `nvim/` | Neovim (below) |
-| `zsh/zshrc`, `bash/bashrc` | zsh and bash |
+| `zsh/zshrc`, `bash/bashrc`, `bash/aliases` | zsh and bash |
 | `starship.toml` | the Starship prompt, in both shells |
 | `kitty/` | the kitty terminal |
-| `clangd/` | clangd, the C and C++ language server |
+| `clangd/` | clangd, the C and C++ language server; `clangd/clang-format` is the C/C++ formatting style |
+| `git/config` | git: name, email and the Windows credential helper (git reads it from here; no `~/.gitconfig` needed) |
 | `opencode/tui.json` | opencode |
 
 ## Set up on a new computer
@@ -38,6 +39,7 @@ Then point the shells at their config. This replaces `~/.bashrc` and
 ```bash
 ln -sf ~/.config/bash/bashrc ~/.bashrc
 echo 'source "$HOME/.config/zsh/zshrc"' > ~/.zshrc
+ln -sf .config/clangd/clang-format ~/.clang-format
 ```
 
 The shells use [Starship](https://starship.rs), zoxide and fzf, and zsh also
