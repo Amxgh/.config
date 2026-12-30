@@ -5,14 +5,22 @@ return function()
     -- MASON
     -- ========================================================
 
-    require('mason').setup()
+    -- Pinned to one release of Mason's package list, so a new computer gets
+    -- the versions that worked here. To update the tools, put the newest
+    -- release from github.com/mason-org/mason-registry/releases here, then
+    -- run :MasonToolsUpdate.
+    require('mason').setup({
+        registries = { 'github:mason-org/mason-registry@2026-12-29-amused-spike' },
+    })
 
     -- Installs any of these that are missing, in the background on startup,
     -- so a new computer needs no :MasonInstall. Names are Mason package names.
     require('mason-tool-installer').setup({
         ensure_installed = {
             'clangd',              -- C and C++ (cpp.lua)
-            'jdtls',               -- Java (java.lua)
+            -- Java (java.lua). This registry release lists 1.64.0 with a
+            -- download link that doesn't exist; 1.63.0's works.
+            { 'jdtls', version = '1.63.0' },
             'lua-language-server', -- Lua (lua.lua)
             'basedpyright',        -- Python types and completion (python.lua)
             'ruff',                -- Python linting and formatting (python.lua)
@@ -184,10 +192,12 @@ return function()
     -- Windows files are under /mnt/c, outside the working directory, so Caps f
     -- never sees them. OneDrive holds the Windows Desktop and Documents. WSL
     -- reads Windows files slowly, so this searches that folder, not all of C:.
-    local windows_files = '/mnt/c/Users/Admin/OneDrive'
+    -- The * finds it whatever the Windows user is called.
+    local windows_files_pattern = '/mnt/c/Users/*/OneDrive'
     vim.keymap.set('n', caps .. 'W', function()
-        if vim.fn.isdirectory(windows_files) == 0 then
-            vim.notify(windows_files .. ' not found (set windows_files in core.lua)',
+        local windows_files = vim.fn.glob(windows_files_pattern, true, true)[1]
+        if not windows_files then
+            vim.notify(windows_files_pattern .. ' not found (set windows_files_pattern in core.lua)',
                 vim.log.levels.WARN)
             return
         end
